@@ -91,14 +91,15 @@ jobs:
         cd ${{ github.workspace }}/V2rayNG
         echo "sdk.dir=${ANDROID_HOME}" > local.properties
         chmod 755 gradlew
-        ./gradlew assembleDebug -PNDK_VERSION="$NDK_VERSION"
+        ./gradlew assembleFdroidDebug -PNDK_VERSION="$NDK_VERSION"
     
     - name: Upload APK
       uses: actions/upload-artifact@v7
       if: ${{ success() }}
       with:
         name: v2rayng-debug
-        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/debug/*.apk
+        path: ${{ github.workspace }}/V2rayNG/app/build/outputs/apk/fdroid/debug/*.apk
+        if-no-files-found: error
 
   sign-and-release:
     needs: build
