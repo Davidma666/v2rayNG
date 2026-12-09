@@ -234,6 +234,8 @@
 
     <string name="title_pref_ipv6_enabled">启用 IPv6</string>
     <string name="summary_pref_ipv6_enabled">为 VPN 接口添加 IPv6 地址和路由</string>
+    <string name="title_pref_force_cellular">强制使用移动数据</string>
+    <string name="summary_pref_force_cellular">隧道只绑定蜂窝网络，不随 Wi-Fi 回退。重启 VPN 后生效</string>
 
     <string name="title_pref_prefer_ipv6">IPv6 优先</string>
     <string name="summary_pref_prefer_ipv6">解析域名时优先使用 IPv6 地址</string>

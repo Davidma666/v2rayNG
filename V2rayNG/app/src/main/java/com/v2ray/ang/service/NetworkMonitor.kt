@@ -27,6 +27,7 @@ class NetworkMonitor(
     private val connectivity: ConnectivityManager,
     private val onUnderlyingNetworksChanged: (Array<Network>?) -> Unit,
     private val onHandover: () -> Unit,
+    private val forceCellular: Boolean = false,
 ) {
     private companion object {
         const val HANDOVER_DEBOUNCE_MS = 1000L
@@ -47,10 +48,13 @@ class NetworkMonitor(
      * Source: https://android.googlesource.com/platform/frameworks/base/+/2df4c7d/services/core/java/com/android/server/ConnectivityService.java#887
      */
     private val request by lazy {
-        NetworkRequest.Builder()
+        val builder = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
             .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
-            .build()
+        if (forceCellular) {
+            builder.addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+        }
+        builder.build()
     }
 
     private val callback = object : ConnectivityManager.NetworkCallback() {

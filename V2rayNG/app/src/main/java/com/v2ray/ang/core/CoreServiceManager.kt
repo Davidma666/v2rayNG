@@ -240,6 +240,7 @@ object CoreServiceManager {
             connectivity = connectivity,
             onUnderlyingNetworksChanged = { networks -> serviceControl?.get()?.setUnderlyingNetworks(networks) },
             onHandover = { reloadCore() },
+            forceCellular = SettingsManager.isForceCellular(),
         ).also { it.register() }
     }
 

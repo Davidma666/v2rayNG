@@ -431,6 +431,15 @@ object SettingsManager {
     }
 
     /**
+     * Check if the tunnel must be bound to the cellular network only.
+     * When enabled, the upstream network request is restricted to TRANSPORT_CELLULAR,
+     * so the VPN never falls back to Wi-Fi even if Wi-Fi is the system default.
+     */
+    fun isForceCellular(): Boolean {
+        return MmkvManager.decodeSettingsBool(AppConfig.PREF_FORCE_CELLULAR, false)
+    }
+
+    /**
      * Check if VPN mode is enabled.
      * @return True if VPN mode is enabled, false otherwise.
      */
