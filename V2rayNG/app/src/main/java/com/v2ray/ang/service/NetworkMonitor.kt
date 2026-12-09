@@ -50,9 +50,10 @@ class NetworkMonitor(
     private val request by lazy {
         val builder = NetworkRequest.Builder()
             .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-            .addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
         if (forceCellular) {
             builder.addTransportType(NetworkCapabilities.TRANSPORT_CELLULAR)
+        } else {
+            builder.addCapability(NetworkCapabilities.NET_CAPABILITY_NOT_RESTRICTED)
         }
         builder.build()
     }
@@ -62,6 +63,10 @@ class NetworkMonitor(
             val previous = upstream
             upstream = network
             onUnderlyingNetworksChanged(arrayOf(network))
+            if (forceCellular) {
+                val bound = connectivity.bindProcessToNetwork(network)
+                android.util.Log.i("ForceCellular", "bindProcessToNetwork($network) -> $bound")
+            }
             if (previous != null && previous != network) {
                 scheduleHandover(network)
             }
@@ -73,6 +78,10 @@ class NetworkMonitor(
         }
 
         override fun onLost(network: Network) {
+            if (forceCellular) {
+                connectivity.bindProcessToNetwork(null)
+                android.util.Log.i("ForceCellular", "bindProcessToNetwork(null) after losing $network")
+            }
             onUnderlyingNetworksChanged(null)
         }
     }
@@ -85,6 +94,15 @@ class NetworkMonitor(
         try {
             connectivity.requestNetwork(request, callback)
             registered = true
+            if (forceCellular) {
+                val active = connectivity.activeNetwork
+                val caps = active?.let { connectivity.getNetworkCapabilities(it) }
+                val matched = caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
+                android.util.Log.i("ForceCellular", "register: active=$active cellular=$matched")
+                if (matched && active != null) {
+                    callback.onAvailable(active)
+                }
+            }
         } catch (e: Exception) {
             LogUtil.e(AppConfig.TAG, "NetworkMonitor: Failed to request network", e)
         }
